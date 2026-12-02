@@ -1,0 +1,60 @@
+# Criador de Carrossel · reswe — VPS Hostinger (Docker + Traefik)
+# O serviço "sync" puxa este repositório do GitHub a cada 60 s:
+# atualizou no GitHub, o site atualiza sozinho em até 1 minuto.
+services:
+  sync:
+    image: alpine/git:latest
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        last=""
+        while true; do
+          if [ -d /repo/.git ]; then
+            git -C /repo fetch -q origin "$$BRANCH" && git -C /repo reset -q --hard "origin/$$BRANCH"
+          else
+            rm -rf /repo && git clone -q --depth 1 -b "$$BRANCH" "$$REPO" /repo
+          fi
+          now=$$(git -C /repo rev-parse HEAD 2>/dev/null)
+          if [ -n "$$now" ] && [ "$$now" != "$$last" ]; then
+            mkdir -p /site/next && rm -rf /site/next/* /site/next/.[!.]* 2>/dev/null
+            cp -a /repo/. /site/next/ && rm -rf /site/next/.git
+            rm -rf /site/live.old && [ -d /site/live ] && mv /site/live /site/live.old
+            mv /site/next /site/live && rm -rf /site/live.old
+            last="$$now"; echo "publicado $$now"
+          fi
+          sleep 60
+        done
+    environment:
+      - REPO=${REPO}
+      - BRANCH=${BRANCH:-main}
+    volumes:
+      - site:/site
+
+  web:
+    image: php:8.3-apache
+    restart: unless-stopped
+    depends_on: [sync]
+    command: ["/bin/sh", "-c", "sed -ri 's#/var/www/html#/site/live#g' /etc/apache2/sites-available/000-default.conf /etc/apache2/apache2.conf && printf '<Directory /site/live>\\nAllowOverride All\\nRequire all granted\\n</Directory>\\n' > /etc/apache2/conf-enabled/site.conf && a2enmod rewrite >/dev/null && exec apache2-foreground"]
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - APP_PASSWORD=${APP_PASSWORD}
+      - MODEL=${MODEL:-claude-sonnet-4-5}
+    volumes:
+      - site:/site:ro
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.carrossel.loadbalancer.server.port=80
+      # endereço da Hostinger (funciona já)
+      - traefik.http.routers.carrossel.rule=Host(`carrossel.srv2188891.hstgr.cloud`)
+      - traefik.http.routers.carrossel.entrypoints=websecure
+      - traefik.http.routers.carrossel.tls.certresolver=letsencrypt
+      - traefik.http.routers.carrossel.service=carrossel
+      # carrossel.reswedigital.com (funciona quando o DNS apontar para o VPS)
+      - traefik.http.routers.carrossel-com.rule=Host(`carrossel.reswedigital.com`)
+      - traefik.http.routers.carrossel-com.entrypoints=websecure
+      - traefik.http.routers.carrossel-com.tls.certresolver=letsencrypt
+      - traefik.http.routers.carrossel-com.service=carrossel
+
+volumes:
+  site:

@@ -1,0 +1,14 @@
+# Bloqueia acesso direto aos arquivos internos
+<FilesMatch "^(config\.php|config\.example\.php|\.gitignore|README\.md|docker-compose\.yml)$">
+  Require all denied
+</FilesMatch>
+
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>

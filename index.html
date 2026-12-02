@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Criador de Carrossel · reswe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=DM+Sans:wght@400;600;800&family=Lora:wght@500;700&family=Manrope:wght@400;600;800&family=Montserrat:wght@500;700;900&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for an agency team, confident and fast
+   IDEA a print studio's proof table: brief on the left, proofs pinned on the right
+   PICTURE the carousel itself, slides at real proportion in a swipeable strip
+   COLOUR reswe black, white, signal red #E02C28
+   TYPE Anton display + Manrope text
+   LAYOUT laptop: brief column 380px + proofs; phone: brief, then proofs, then editor */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#111113,#f2f2f2);--mute:light-dark(#5d5d63,#a3a3aa);--line:light-dark(#e3e3e6,#2a2a2e);--panel:light-dark(#f6f6f7,#17171a);--red:#E02C28;--redink:light-dark(#b81e1a,#ff6b66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;margin:0}
+.top{background:#0b0b0d;color:#fff;padding-block:18px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{font:400 34px/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em}
+.top h1 b{color:var(--red);font-weight:400}
+.top p{margin:0;color:#bdbdc2;font-size:14px}
+.wrap{display:grid;grid-template-columns:380px minmax(0,1fr);gap:28px;padding-block:24px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+form{display:flex;flex-direction:column;gap:14px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0;background:var(--panel);display:flex;flex-direction:column;gap:10px}
+legend{font-weight:800;font-size:15px;padding:0 6px}
+legend span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;margin-right:6px}
+label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:5px}
+.hint{font-weight:400;color:var(--mute);font-size:13px}
+input[type=text],input[type=password],input[type=url],input[type=number],textarea,select{font:16px/1.4 Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:12px;display:flex;align-items:center;gap:12px;background:var(--bg);cursor:pointer;min-height:64px}
+.drop:hover{border-color:var(--red)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.thumb{width:48px;height:48px;border-radius:8px;object-fit:contain;background:repeating-conic-gradient(#ccc 0 25%,#eee 0 50%) 0/12px 12px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 4px;font-size:13px;background:var(--bg)}
+.chip img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.chip button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.check{flex-direction:row;align-items:center;gap:8px;font-weight:600}
+.check input{width:18px;height:18px;accent-color:var(--red)}
+.btn{font:800 15px/1 Manrope,sans-serif;border:0;border-radius:10px;padding:14px 18px;cursor:pointer;background:var(--red);color:#fff;min-height:46px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.status{font-size:14px;color:var(--mute);min-height:20px}
+.status.err{color:var(--redink)}
+.stage{display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar h2{margin:0;font-size:20px}
+.bar .tag{font-size:12px;font-weight:700;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px}
+.card{flex:none;width:clamp(220px,26vw,300px);scroll-snap-align:start;cursor:pointer;border-radius:10px;outline:3px solid transparent;outline-offset:3px;background:none;border:0;padding:0;text-align:left;color:inherit}
+.card.on{outline-color:var(--red)}
+.frame{width:100%;aspect-ratio:1080/1350;position:relative;overflow:hidden;border-radius:10px;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(0,0,0,.12)}
+.frame>.sl{position:absolute;left:0;top:0;transform-origin:0 0}
+.card small{display:block;margin-top:6px;color:var(--mute);font-size:13px}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:700px){.edit{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel);display:flex;flex-direction:column;gap:10px}
+.box h3{margin:0;font-size:16px}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pal label{font-size:12px}
+.pal input{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+#caption{min-height:220px}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:28px;color:var(--mute)}
+#render{position:fixed;left:-30000px;top:0}
+.gate{position:fixed;inset:0;background:#0b0b0d;color:#fff;display:grid;place-items:center;padding:24px;z-index:50}
+.gate form{width:min(380px,100%);gap:12px}
+.gate h1{font:400 40px/1 Anton,Impact,sans-serif;margin:0}
+.gate h1 b{color:var(--red);font-weight:400}
+.gate input{background:#17171a;color:#fff;border-color:#333}
+/* slide */
+.sl{width:1080px;height:1350px;box-sizing:border-box;padding:80px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:var(--g);color:var(--t);font-family:var(--bf),sans-serif;position:relative}
+.sl .hd{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+.sl .logo{height:56px;max-width:300px;object-fit:contain;object-position:left center}
+.sl .logo.wh{filter:brightness(0) invert(1)}
+.sl .brandname{font:400 40px/1 var(--df),sans-serif;letter-spacing:.02em}
+.sl .num{font-size:24px;font-weight:800;letter-spacing:3px;opacity:.75}
+.sl .main{display:flex;flex-direction:column;gap:30px;position:relative;z-index:2}
+.sl .eye{font-size:28px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:var(--a2)}
+.sl .tt{font-family:var(--df),sans-serif;line-height:1.02;text-transform:var(--tc);margin:0;font-weight:800}
+.sl .hl{color:var(--a2)}
+.sl .bd{font-size:38px;line-height:1.38;font-weight:600;opacity:.92;margin:0}
+.sl ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.sl li{display:flex;gap:30px;align-items:flex-start;border-top:2px solid var(--rl);padding:28px 0;font-size:36px;line-height:1.35}
+.sl li:last-child{border-bottom:2px solid var(--rl)}
+.sl li b{font-family:var(--df),sans-serif;color:var(--a2);font-size:46px;line-height:1.1;min-width:70px;font-weight:800}
+.sl .ft{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:700;position:relative;z-index:2}
+.sl .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.sl .scrim{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--g) 90%,transparent) 40%,var(--g))}
+.sl .kw{background:var(--box);color:var(--bt);border-radius:22px;padding:40px 46px;display:flex;flex-direction:column;gap:12px}
+.sl .kw span{font-size:28px;font-weight:600;opacity:.8}
+.sl .kw strong{font:800 92px/1 var(--df),sans-serif;letter-spacing:1px}
+.sl .ring{position:absolute;right:-220px;top:-220px;width:760px;height:760px;border-radius:50%;border:70px solid var(--a);opacity:.16}
+</style>
+
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+<form id="gateForm">
+<h1>Criador de <b>Carrossel</b></h1>
+<label style="color:#fff">Senha de acesso<input type="password" id="gatePass" autocomplete="current-password" required></label>
+<button class="btn" type="submit">Entrar</button>
+<p class="status err" id="gateMsg"></p>
+</form>
+</div>
+<header class="top">
+<div><h1>Criador de <b>Carrossel</b></h1><p>reswe · briefing da marca → carrossel 1080×1350, textos editáveis, PNG e legenda</p></div>
+</header>
+
+<main class="wrap">
+<form id="brief" autocomplete="off">
+<fieldset>
+<legend><span>1</span>Marca</legend>
+<label>Nome da empresa<input type="text" id="bName" placeholder="Ex.: reswe"></label>
+<label>@ do Instagram<input type="text" id="bHandle" placeholder="@seuperfil"></label>
+<label class="drop" for="fLogo"><img class="thumb" id="logoPrev" alt="" hidden><span><b>Logo da empresa</b><br><span class="hint" id="logoName">PNG com fundo transparente fica melhor</span></span><input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+<label class="check"><input type="checkbox" id="logoWhite">Deixar a logo branca nos fundos escuros</label>
+<label class="drop" for="fPhoto"><img class="thumb" id="photoPrev" alt="" hidden><span><b>Foto para a capa</b> <span class="hint">(opcional)</span><br><span class="hint" id="photoName">Retrato ou foto do produto</span></span><input type="file" id="fPhoto" accept="image/png,image/jpeg,image/webp"></label>
+</fieldset>
+
+<fieldset>
+<legend><span>2</span>Identidade visual</legend>
+<label>Como deve ser a identidade?<span class="hint">Cores, clima, tipo de letra, o que evitar. Escreva do seu jeito.</span><textarea id="bIdentity" placeholder="Ex.: preto e vermelho, visual forte e direto, letras grandes em caixa alta, nada de tons pastel."></textarea></label>
+</fieldset>
+
+<fieldset>
+<legend><span>3</span>Referências</legend>
+<label class="drop" for="fRefs"><span><b>Subir modelos</b> <span class="hint">(imagens)</span><br><span class="hint">Posts que você gosta, prints de carrosséis, manual da marca em imagem</span></span><input type="file" id="fRefs" multiple accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<div class="chips" id="refList"></div>
+<label>Link de referência<input type="url" id="bLink" placeholder="https://site-da-empresa.com.br"></label>
+<label>Texto do link <span class="hint">A IA não abre sites sozinha daqui. Copie e cole o conteúdo da página que ela deve usar.</span><textarea id="bLinkText" placeholder="Cole aqui o texto do site, da notícia ou do post de referência."></textarea></label>
+</fieldset>
+
+<fieldset>
+<legend><span>4</span>Conteúdo</legend>
+<label>Assunto do carrossel<textarea id="cTopic" placeholder="Ex.: por que a recorrência é o que faz uma empresa crescer de verdade."></textarea></label>
+<div class="row">
+<label>Slides<select id="cN"><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option></select></label>
+<label>Palavra do CTA<input type="text" id="cKw" placeholder="Ex.: PROCESSO"></label>
+</div>
+</fieldset>
+
+<button class="btn" id="go" type="submit">Gerar carrossel com IA</button>
+<button class="btn ghost" id="stop" type="button" hidden>Parar</button>
+<p class="status" id="status" role="status"></p>
+</form>
+
+<section class="stage" aria-label="Prévia do carrossel">
+<div class="bar">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 id="stTitle">Prévia</h2><span class="tag" id="stTag">Exemplo</span></div>
+<div class="tools">
+<button class="btn ghost" type="button" id="prev" aria-label="Slide anterior">←</button>
+<button class="btn ghost" type="button" id="next" aria-label="Próximo slide">→</button>
+<button class="btn dark" type="button" id="dlOne">Baixar slide</button>
+<button class="btn" type="button" id="dlAll">Baixar todos (.zip)</button>
+</div>
+</div>
+<div class="strip" id="strip"></div>
+<p class="status" id="dlStatus" role="status"></p>
+
+<div class="edit">
+<div class="box">
+<h3 id="edTitle">Editar slide 1</h3>
+<label>Tipo<select id="eKind"><option value="cover">Capa</option><option value="content">Texto</option><option value="list">Lista</option><option value="quote">Frase de impacto</option><option value="cta">Chamada final</option></select></label>
+<label>Fundo<select id="eGround"><option value="bg">Escuro</option><option value="accent">Cor de destaque</option><option value="light">Claro</option><option value="alt">Secundário</option></select></label>
+<label>Etiqueta<input type="text" id="eEye"></label>
+<label>Título <span class="hint">Use *asteriscos* para destacar palavras</span><textarea id="eTitle" style="min-height:70px"></textarea></label>
+<label>Texto<textarea id="eBody" style="min-height:70px"></textarea></label>
+<label>Itens da lista <span class="hint">Um por linha</span><textarea id="eItems" style="min-height:70px"></textarea></label>
+</div>
+<div class="box">
+<h3>Visual</h3>
+<div class="pal">
+<label>Escuro<input type="color" id="pBg"></label>
+<label>Destaque<input type="color" id="pAccent"></label>
+<label>Claro<input type="color" id="pLight"></label>
+<label>Secundário<input type="color" id="pAlt"></label>
+</div>
+<div class="row">
+<label>Fonte dos títulos<select id="fDisplay"></select></label>
+<label>Fonte do texto<select id="fBody"></select></label>
+</div>
+<label class="check"><input type="checkbox" id="upper" checked>Títulos em caixa alta</label>
+<h3 style="margin-top:8px">Legenda</h3>
+<textarea id="caption"></textarea>
+<button class="btn dark" type="button" id="copyCap">Copiar legenda</button>
+<p class="status" id="capStatus" role="status"></p>
+</div>
+</div>
+</section>
+</main>
+<div id="render" aria-hidden="true"></div>
+
+<script src="vendor/html2canvas.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DISPLAY=['Anton','Archivo Black','Bebas Neue','Montserrat','Playfair Display','DM Sans'];
+const BODY=['Manrope','DM Sans','Montserrat','Lora'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich=s=>esc(s).replace(/\*(.+?)\*/g,'<span class="hl">$1</span>').replace(/\n/g,'<br>');
+const hex=c=>/^#[0-9a-f]{6}$/i.test(String(c))?String(c):null;
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const onText=g=>lum(g)>.42?'#111113':'#ffffff';
+
+const S={
+ brand:{logo:null,logoBlob:null,photo:null,photoBlob:null,refs:[]},
+ design:{bg:'#0b0b0d',accent:'#e02c28',light:'#f4f4f2',alt:'#1c1c20',display:'Anton',body:'Manrope',upper:true},
+ slides:[
+  {kind:'cover',ground:'bg',eye:'Exemplo',title:'3 erros que travam as suas *vendas*',body:'Preencha o briefing ao lado e gere o seu.',items:[]},
+  {kind:'list',ground:'bg',eye:'O problema',title:'Onde o dinheiro escapa',body:'',items:['Cliente sem retorno depois da compra','Vendedor sem rotina definida','Meta que ninguém acompanha']},
+  {kind:'quote',ground:'accent',eye:'',title:'Venda é evento. *Recorrência* é sistema.',body:'',items:[]},
+  {kind:'cta',ground:'bg',eye:'',title:'Quer resolver isso na sua empresa?',body:'Comente a palavra',items:[],keyword:'VENDAS'}
+ ],
+ caption:'Exemplo de legenda. Gere um carrossel para ver a legenda pronta aqui.',
+ sel:0,example:true
+};
+try{const saved=JSON.parse(localStorage.getItem('cc-brief')||'{}');for(const k of ['bName','bHandle','bIdentity','bLink'])if(saved[k])$(k).value=saved[k]}catch(e){}
+
+$('fDisplay').innerHTML=DISPLAY.map(f=>`<option>${f}</option>`).join('');
+$('fBody').innerHTML=BODY.map(f=>`<option>${f}</option>`).join('');
+
+function grounds(){const d=S.design;return{bg:d.bg,accent:d.accent,light:d.light,alt:d.alt}}
+function slideHTML(s,i,n){
+ const d=S.design,G=grounds(),g=G[s.ground]||d.bg,t=onText(g);
+ let a2=d.accent;if(s.ground==='accent'||Math.abs(lum(a2)-lum(g))<.12)a2=t;
+ const rl=t==='#ffffff'?'rgba(255,255,255,.16)':'rgba(0,0,0,.14)';
+ const box=s.ground==='bg'||s.ground==='alt'?d.accent:(s.ground==='accent'?d.bg:d.bg);
+ const vars=`--g:${g};--t:${t};--a:${d.accent};--a2:${a2};--rl:${rl};--box:${box};--bt:${onText(box)};--df:'${d.display}';--bf:'${d.body}';--tc:${d.upper?'uppercase':'none'}`;
+ const dark=t==='#ffffff';
+ const logo=S.brand.logo?`<img class="logo${$('logoWhite').checked&&dark?' wh':''}" src="${S.brand.logo}" alt="">`:`<span class="brandname">${esc($('bName').value||'SUA MARCA')}</span>`;
+ const handle=esc($('bHandle').value||'@seuperfil');
+ const len=String(s.title||'').length;
+ const cover=s.kind==='cover',photo=cover&&S.brand.photo;
+ let size=len<34?128:len<60?108:len<95?90:len<140?74:62;if(cover&&!photo)size+=8;if(s.kind==='quote')size+=10;
+ const tt=`<h2 class="tt" style="font-size:${size}px">${rich(s.title)}</h2>`;
+ const eye=s.eye?`<div class="eye">${esc(s.eye)}</div>`:'';
+ const body=s.body&&s.kind!=='cta'?`<p class="bd">${rich(s.body)}</p>`:'';
+ const items=s.kind==='list'&&s.items?.length?`<ol>${s.items.slice(0,5).map((it,k)=>`<li><b>${String(k+1).padStart(2,'0')}</b><span>${rich(it)}</span></li>`).join('')}</ol>`:'';
+ const kw=s.kind==='cta'?`<div class="kw"><span>${esc(s.body||'Comente a palavra')}</span><strong>“${esc(s.keyword||$('cKw').value||'QUERO')}”</strong><span>e receba no direct.</span></div>`:'';
+ const ft=cover?`<div class="ft"><span>${handle}</span><span>ARRASTE →</span></div>`:`<div class="ft"><span style="opacity:.75">${handle}</span>${s.kind==='cta'?'<span>Salve este post</span>':''}</div>`;
+ return `<div class="sl" style="${vars}">${photo?`<img class="photo" src="${S.brand.photo}" alt=""><div class="scrim"></div>`:''}${!photo&&(cover||s.kind==='quote')?'<div class="ring"></div>':''}<div class="hd">${logo}<span class="num">${String(i+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}</span></div><div class="main">${eye}${tt}${body}${items}${kw}</div>${ft}</div>`;
+}
+
+const strip=$('strip');
+function fit(){strip.querySelectorAll('.frame').forEach(f=>{const sl=f.firstElementChild;if(sl)sl.style.transform=`scale(${f.clientWidth/1080})`})}
+new ResizeObserver(fit).observe(strip);
+function render(){
+ const n=S.slides.length;
+ strip.innerHTML=S.slides.map((s,i)=>`<button type="button" class="card${i===S.sel?' on':''}" data-i="${i}" aria-label="Slide ${i+1}"><div class="frame">${slideHTML(s,i,n)}</div><small>${i+1}. ${esc({cover:'Capa',content:'Texto',list:'Lista',quote:'Frase',cta:'Chamada final'}[s.kind]||'Slide')}</small></button>`).join('');
+ fit();
+ $('stTag').hidden=!S.example;
+ $('stTitle').textContent=S.example?'Prévia':`Carrossel · ${n} slides`;
+}
+function loadEditor(){
+ const s=S.slides[S.sel];if(!s)return;
+ $('edTitle').textContent=`Editar slide ${S.sel+1}`;
+ $('eKind').value=s.kind;$('eGround').value=s.ground;$('eEye').value=s.eye||'';$('eTitle').value=s.title||'';$('eBody').value=s.body||'';$('eItems').value=(s.items||[]).join('\n');
+}
+function loadDesign(){const d=S.design;$('pBg').value=d.bg;$('pAccent').value=d.accent;$('pLight').value=d.light;$('pAlt').value=d.alt;$('fDisplay').value=d.display;$('fBody').value=d.body;$('upper').checked=d.upper;$('caption').value=S.caption}
+function select(i){S.sel=Math.max(0,Math.min(S.slides.length-1,i));strip.querySelectorAll('.card').forEach((c,k)=>c.classList.toggle('on',k===S.sel));strip.children[S.sel]?.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'});loadEditor()}
+strip.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)select(+c.dataset.i)});
+$('prev').onclick=()=>select(S.sel-1);$('next').onclick=()=>select(S.sel+1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')select(S.sel-1);if(e.key==='ArrowRight')select(S.sel+1)});
+const bindS=(id,key,fn=v=>v)=>$(id).addEventListener('input',()=>{const s=S.slides[S.sel];if(!s)return;s[key]=fn($(id).value);render()});
+bindS('eKind','kind');bindS('eGround','ground');bindS('eEye','eye');bindS('eTitle','title');bindS('eBody','body');bindS('eItems','items',v=>v.split('\n').map(x=>x.trim()).filter(Boolean));
+const bindD=(id,key,prop='value')=>$(id).addEventListener('input',()=>{S.design[key]=$(id)[prop];render()});
+bindD('pBg','bg');bindD('pAccent','accent');bindD('pLight','light');bindD('pAlt','alt');bindD('fDisplay','display');bindD('fBody','body');bindD('upper','upper','checked');
+for(const id of ['bName','bHandle','cKw','logoWhite'])$(id).addEventListener('input',render);
+$('caption').addEventListener('input',()=>S.caption=$('caption').value);
+
+const readURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+$('fLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;S.brand.logo=await readURL(f);S.brand.logoBlob=f;$('logoPrev').src=S.brand.logo;$('logoPrev').hidden=false;$('logoName').textContent=f.name;render()};
+$('fPhoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;S.brand.photo=await readURL(f);S.brand.photoBlob=f;$('photoPrev').src=S.brand.photo;$('photoPrev').hidden=false;$('photoName').textContent=f.name;render()};
+function drawRefs(){$('refList').innerHTML=S.brand.refs.map((r,i)=>`<span class="chip"><img src="${r.url}" alt=""><span>${esc(r.name.slice(0,22))}</span><button type="button" data-i="${i}" aria-label="Remover ${esc(r.name)}">×</button></span>`).join('')}
+$('fRefs').onchange=async e=>{for(const f of e.target.files)S.brand.refs.push({name:f.name,url:await readURL(f),blob:f});e.target.value='';drawRefs()};
+$('refList').onclick=e=>{const b=e.target.closest('button');if(b){S.brand.refs.splice(+b.dataset.i,1);drawRefs()}};
+
+let ctl=null,pass='';
+const st=(m,err)=>{$('status').textContent=m;$('status').classList.toggle('err',!!err)};
+try{pass=sessionStorage.getItem('cc-pass')||''}catch(e){}
+async function api(body,signal){
+ const r=await fetch('api.php',{method:'POST',headers:{'Content-Type':'application/json','X-App-Pass':pass},body:JSON.stringify(body),signal});
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok)throw{code:j.code||'upstream_error',message:j.error||''};
+ return j;
+}
+function showGate(msg){$('gate').hidden=false;$('gateMsg').textContent=msg||'';$('gatePass').focus()}
+$('gateForm').addEventListener('submit',async e=>{e.preventDefault();pass=$('gatePass').value;try{await api({ping:true});try{sessionStorage.setItem('cc-pass',pass)}catch(e){}$('gate').hidden=true}catch(err){showGate(err.code==='unauthorized'?'Senha incorreta.':'Servidor indisponível. Confira a instalação (api.php e config.php).')}});
+api({ping:true}).then(()=>{$('gate').hidden=true}).catch(err=>showGate(err.code==='unauthorized'?'':'Servidor indisponível. Confira a instalação (api.php e config.php).'));
+async function shrink(blob){
+ if(blob.type==='image/svg+xml'||!/^image\//.test(blob.type))return null;
+ const url=URL.createObjectURL(blob);
+ try{const im=new Image();im.src=url;await im.decode();const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85).split(',')[1]}
+ catch(e){return null}finally{URL.revokeObjectURL(url)}
+}
+async function askAI(text,blobs,signal){
+ const images=[];for(const b of blobs.slice(0,5)){const d=await shrink(b);if(d)images.push(d)}
+ const j=await api({prompt:text,images},signal);
+ const t=String(j.text||'');
+ const a=t.indexOf('{'),z=t.lastIndexOf('}');
+ if(a<0||z<a)throw{code:'invalid_json'};
+ try{return JSON.parse(t.slice(a,z+1))}catch(e){throw{code:'invalid_json'}}
+}
+
+function prompt(){
+ const v=id=>$(id).value.trim();
+ const n=+$('cN').value;
+ const imgs=[];if(S.brand.logoBlob)imgs.push('a logo da empresa');S.brand.refs.forEach(r=>imgs.push('uma referência visual ('+r.name+')'));
+ return `Você é diretor de arte e copywriter de uma agência de marketing brasileira. Crie um carrossel de Instagram em português do Brasil.
+
+MARCA: ${v('bName')||'(sem nome)'} · ${v('bHandle')||'(sem @)'}
+IDENTIDADE VISUAL PEDIDA: ${v('bIdentity')||'(não informada: escolha algo profissional e forte)'}
+LINK DE REFERÊNCIA: ${v('bLink')||'(nenhum)'}
+TEXTO DO LINK (use só o que está aqui como fato): ${v('bLinkText').slice(0,9000)||'(nenhum)'}
+ASSUNTO: ${v('cTopic')}
+NÚMERO DE SLIDES: ${n}
+PALAVRA DO CTA: ${v('cKw')||'escolha uma palavra curta ligada ao assunto'}
+${imgs.length?'IMAGENS ANEXADAS, nesta ordem: '+imgs.join('; ')+'. Tire delas cores, clima e estilo.':''}
+
+Regras:
+- Slide 1 é a capa com um gancho forte (pergunta ou afirmação que para a rolagem). Último slide é a chamada final (kind "cta").
+- Textos curtos: título até 70 caracteres, texto até 160, itens de lista até 70 (3 a 5 itens).
+- Não invente números, estatísticas, clientes ou depoimentos. Só use dados que estejam no texto do link ou no assunto.
+- Destaque 1 a 3 palavras-chave do título entre *asteriscos*.
+- Alterne os fundos para criar ritmo: use "accent" em 1 ou 2 slides, o resto "bg" ou "light".
+- Cores em hex de 6 dígitos coerentes com a identidade pedida. "bg" é o fundo principal (geralmente escuro), "accent" a cor de destaque, "light" um fundo claro, "alt" um fundo secundário.
+- Fontes: display uma de ${DISPLAY.join(', ')}; body uma de ${BODY.join(', ')}.
+- Legenda pronta para Instagram em texto puro, sem markdown, com o CTA e 5 a 7 hashtags.
+
+Responda só com um JSON neste formato:
+{"design":{"bg":"#0b0b0d","accent":"#e02c28","light":"#f4f4f2","alt":"#1c1c20","display":"Anton","body":"Manrope","upper":true},
+"slides":[{"kind":"cover|content|list|quote|cta","ground":"bg|accent|light|alt","eye":"etiqueta curta ou vazio","title":"...","body":"...","items":["..."],"keyword":"só no cta"}],
+"caption":"..."}`;
+}
+async function toBlob(f){return f}
+$('brief').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!$('cTopic').value.trim()){st('Escreva o assunto do carrossel no passo 4.',true);$('cTopic').focus();return}
+ try{localStorage.setItem('cc-brief',JSON.stringify({bName:$('bName').value,bHandle:$('bHandle').value,bIdentity:$('bIdentity').value,bLink:$('bLink').value}))}catch(e){}
+ const images=[];if(S.brand.logoBlob)images.push(S.brand.logoBlob);for(const r of S.brand.refs)images.push(r.blob);
+ ctl=new AbortController();$('go').disabled=true;$('stop').hidden=false;st('Criando o carrossel… costuma levar de 20 segundos a 1 minuto.');
+ try{
+  const r=await askAI(prompt(),images,ctl.signal);
+  if(!r||!Array.isArray(r.slides)||!r.slides.length)throw{code:'invalid_json'};
+  const d=r.design||{};
+  S.design={bg:hex(d.bg)||S.design.bg,accent:hex(d.accent)||S.design.accent,light:hex(d.light)||S.design.light,alt:hex(d.alt)||S.design.alt,display:DISPLAY.includes(d.display)?d.display:'Anton',body:BODY.includes(d.body)?d.body:'Manrope',upper:d.upper!==false};
+  const kinds=['cover','content','list','quote','cta'],gr=['bg','accent','light','alt'];
+  S.slides=r.slides.slice(0,10).map(s=>({kind:kinds.includes(s.kind)?s.kind:'content',ground:gr.includes(s.ground)?s.ground:'bg',eye:String(s.eye||''),title:String(s.title||''),body:String(s.body||''),items:Array.isArray(s.items)?s.items.map(String):[],keyword:String(s.keyword||'')}));
+  S.caption=String(r.caption||'');S.sel=0;S.example=false;
+  loadDesign();render();loadEditor();st('Pronto. Clique num slide para editar o texto.');
+ }catch(err){
+  const code=err?.name==='AbortError'?'cancelled':err?.code;
+  const m={cancelled:'Geração interrompida.',unauthorized:'Sessão expirada. Entre de novo com a senha.',rate_limited:'Muitas gerações seguidas. Espere um minuto e tente de novo.',invalid_json:'A resposta veio incompleta. Tente gerar de novo.',too_large:'Arquivos ou texto grandes demais. Use menos imagens ou cole só a parte importante do link.',no_key:'A chave da IA não foi configurada no servidor (config.php).'};
+  st(m[code]||'Não deu certo desta vez. Tente gerar de novo.',code!=='cancelled');
+  if(code==='unauthorized')showGate('Entre de novo com a senha.');
+ }finally{$('go').disabled=false;$('stop').hidden=true}
+});
+$('stop').onclick=()=>ctl?.abort();
+
+const downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+const ds=m=>$('dlStatus').textContent=m;
+async function png(i){
+ const box=$('render');box.innerHTML=slideHTML(S.slides[i],i,S.slides.length);
+ await document.fonts.ready;await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+ const c=await html2canvas(box.firstElementChild,{scale:1,width:1080,height:1350,backgroundColor:null,logging:false});
+ box.innerHTML='';return new Promise(r=>c.toBlob(r,'image/png'));
+}
+const slug=()=>($('bName').value||'carrossel').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'carrossel';
+$('dlOne').onclick=async()=>{if(!downloads)return;try{ds('Gerando imagem…');const b=await png(S.sel);await downloads.save({filename:`${slug()}-${String(S.sel+1).padStart(2,'0')}.png`,data:b});ds('Slide salvo.')}catch(e){ds(e?.code==='declined'?'Download cancelado.':'Não foi possível baixar agora.')}};
+$('dlAll').onclick=async()=>{if(!downloads)return;try{const z=new JSZip();for(let i=0;i<S.slides.length;i++){ds(`Gerando slide ${i+1} de ${S.slides.length}…`);z.file(`${slug()}-${String(i+1).padStart(2,'0')}.png`,await png(i))}z.file('legenda.txt',S.caption||'');ds('Compactando…');const b=await z.generateAsync({type:'blob'});await downloads.save({filename:`${slug()}-carrossel.zip`,data:b});ds('Slides e legenda salvos.')}catch(e){ds(e?.code==='declined'?'Download cancelado.':'Não foi possível baixar agora.')}};
+$('copyCap').onclick=async()=>{try{await navigator.clipboard.writeText($('caption').value);$('capStatus').textContent='Legenda copiada.'}catch(e){$('caption').select();$('capStatus').textContent='Selecionei a legenda: use Ctrl+C.'}};
+
+loadDesign();render();loadEditor();
+}
+</script>
+
+</body>
+</html>
