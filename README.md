@@ -18,7 +18,7 @@ hPanel → VPS → Docker Manager → projeto `carrossel-reswe` → variáveis d
 
 - `ANTHROPIC_API_KEY`: chave criada em console.anthropic.com → API Keys
 - `APP_PASSWORD`: senha que a equipe digita para entrar
-- `MODEL`: modelo da IA (padrão `claude-sonnet-4-5`)
+- `MODEL`: modelo da IA (padrão `claude-sonnet-5-5`)
 
 Depois de salvar, reinicie o projeto.
 

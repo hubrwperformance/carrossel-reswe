@@ -39,7 +39,7 @@ services:
     environment:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - APP_PASSWORD=${APP_PASSWORD}
-      - MODEL=${MODEL:-claude-sonnet-4-5}
+      - MODEL=${MODEL:-claude-sonnet-5-5}
     volumes:
       - site:/site:ro
     labels:

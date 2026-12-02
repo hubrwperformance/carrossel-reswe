@@ -9,7 +9,7 @@ return [
   'APP_PASSWORD' => 'troque-esta-senha',
 
   // Modelo usado. Confira o nome atual em docs.claude.com/en/docs/about-claude/models
-  'MODEL' => 'claude-sonnet-4-5',
+  'MODEL' => 'claude-sonnet-5-5',
 
   // Quantas gerações por minuto cada pessoa pode fazer
   'MAX_REQUESTS_PER_MINUTE' => 6,

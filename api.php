@@ -26,7 +26,7 @@ foreach (['ANTHROPIC_API_KEY', 'APP_PASSWORD', 'MODEL', 'MAX_REQUESTS_PER_MINUTE
 
 $apiKey   = $cfg['ANTHROPIC_API_KEY'] ?? '';
 $appPass  = $cfg['APP_PASSWORD'] ?? '';
-$model    = $cfg['MODEL'] ?? 'claude-sonnet-4-5';
+$model    = $cfg['MODEL'] ?? 'claude-sonnet-5-5';
 $maxPerMin = (int)($cfg['MAX_REQUESTS_PER_MINUTE'] ?? 6);
 
 // Senha de acesso
